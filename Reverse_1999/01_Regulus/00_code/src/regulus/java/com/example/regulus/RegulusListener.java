@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** 레굴루스 아이템 입력 처리 (현재 우클릭 1스킬만) */
+/** 레굴루스 아이템 입력 처리 (우클릭 1스킬, 쉬프트+우클릭 2스킬) */
 public class RegulusListener implements Listener {
 
     public static final String ITEM_MODEL_STRING = "regulus";
@@ -37,35 +37,40 @@ public class RegulusListener implements Listener {
     @EventHandler
     public void onInteract(PlayerInteractEvent e) {
         if (e.getHand() == EquipmentSlot.HAND && e.getAction().isRightClick()
-                && isRegulusItem(e.getPlayer().getInventory().getItemInMainHand())
-                && !e.getPlayer().isSneaking()) {
+                && isRegulusItem(e.getPlayer().getInventory().getItemInMainHand())) {
             e.setCancelled(true);
-            castSkill1(e.getPlayer());
+            cast(e.getPlayer());
         }
     }
 
     @EventHandler
     public void onInteractEntity(PlayerInteractEntityEvent e) {
         if (e.getHand() == EquipmentSlot.HAND
-                && isRegulusItem(e.getPlayer().getInventory().getItemInMainHand())
-                && !e.getPlayer().isSneaking()) {
+                && isRegulusItem(e.getPlayer().getInventory().getItemInMainHand())) {
             e.setCancelled(true);
-            castSkill1(e.getPlayer());
+            cast(e.getPlayer());
         }
     }
 
-    private void castSkill1(Player player) {
+    private void cast(Player player) {
         // 클릭 한 번에 이벤트가 두 번 오는 경우 무시
         int now = Bukkit.getCurrentTick();
         Integer last = lastClick.put(player.getUniqueId(), now);
         if (last != null && now - last <= 2)
             return;
 
+        boolean second = player.isSneaking();
+        Skill skill = second ? Skill.BUFF : Skill.GAUGE;
         CooldownManager cdm = plugin.getCooldownManager();
-        if (cdm.isOnCooldown(player, Skill.GAUGE)) {
-            player.sendMessage(Component.text("1스킬 쿨타임: ").color(NamedTextColor.RED)
-                    .append(Component.text(String.format("%.1f초", cdm.getRemaining(player, Skill.GAUGE)))
+        if (cdm.isOnCooldown(player, skill)) {
+            player.sendMessage(Component.text((second ? "2" : "1") + "스킬 쿨타임: ").color(NamedTextColor.RED)
+                    .append(Component.text(String.format("%.1f초", cdm.getRemaining(player, skill)))
                             .color(NamedTextColor.YELLOW)));
+            return;
+        }
+        if (second) {
+            RegulusSkill2.cast(player, plugin);
+            cdm.setCooldown(player, Skill.BUFF, CooldownManager.BUFF_CD);
             return;
         }
         if (RegulusSkill1.cast(player, plugin))

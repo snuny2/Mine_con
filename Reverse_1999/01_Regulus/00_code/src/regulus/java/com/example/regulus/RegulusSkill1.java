@@ -4,6 +4,7 @@ import com.example.customskill.CustomSkillPlugin;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
+import com.ticxo.modelengine.api.nms.entity.wrapper.BodyRotationController;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
@@ -24,19 +25,19 @@ public final class RegulusSkill1 {
     // 1타 ~ 5타 데미지
     private static final double[] DAMAGE = { 1.5, 1.5, 1.5, 1.5, 1.5 };
     // 각 타격이 들어가는 틱 (4타, 5타는 마지막 음표가 닿을 때)
-    private static final long[] DAMAGE_TICKS = { 37, 44, 50, 61, 82 };
+    private static final long[] DAMAGE_TICKS = { 27, 34, 40, 51, 72 };
 
     // 음표가 바닥에 닿는 틱: 1타, 2타, 3타, 4타(3개), 5타(6개)
-    private static final long[] NOTE_TICKS = { 37, 44, 50, 57, 59, 61, 70, 72, 76, 78, 80, 82 };
-    // 노트블록 음(0~24), 전부 다른 음
-    private static final int[] NOTE_KEYS = { 0, 4, 7, 9, 11, 12, 14, 16, 19, 21, 23, 24 };
+    private static final long[] NOTE_TICKS = { 27, 34, 40, 47, 49, 51, 60, 62, 66, 68, 70, 72 };
+    // 노트블록 음(0~24). 2타는 1타보다 한 음 낮게, 3타는 다시 한 음 높게, 5타는 3번째만 낮아짐
+    private static final int[] NOTE_KEYS = { 7, 5, 7, 9, 11, 12, 14, 19, 16, 21, 23, 24 };
 
     private static final String MODEL = "musicnote";
     private static final String ANIMATION = "animation.s1_head_hit";
     private static final long LENGTH = 92L; // 4.55초
     private static final double HEIGHT = 0.9; // 머리 위 높이
-    // 모델 중심이 원점에서 벗어난 만큼 보정 (x 28.6px, z -12px)
-    private static final double OFFSET_SIDE = 28.6 / 16.0;
+    // 모델 중심이 원점에서 벗어난 만큼 보정 (음표가 떨어지는 x 28.2px, z -12px)
+    private static final double OFFSET_SIDE = 28.2 / 16.0;
     private static final double OFFSET_BACK = 12.0 / 16.0;
 
     private static final Set<ArmorStand> HOLDERS = new HashSet<>();
@@ -60,11 +61,20 @@ public final class RegulusSkill1 {
             as.setMarker(true);
             as.setInvulnerable(true);
             as.setPersistent(false);
+            as.setBodyYaw(yaw);
         });
         HOLDERS.add(holder);
 
         try {
             ModeledEntity modeled = ModelEngineAPI.createModeledEntity(holder);
+            // 처음에 비스듬히 나왔다가 돌아가지 않도록 몸 방향을 시전자 방향에 고정
+            BodyRotationController rotation = modeled.getBase().getBodyRotationController();
+            rotation.setMaxBodyAngle(0f);
+            rotation.setMinBodyAngle(0f);
+            rotation.setYHeadRot(yaw);
+            rotation.setYBodyRot(yaw);
+            modeled.setYHeadRotImmediately(yaw);
+            modeled.setYBodyRotImmediately(yaw);
             ActiveModel active = ModelEngineAPI.createActiveModel(MODEL);
             modeled.addModel(active, true);
             active.getAnimationHandler().playAnimation(ANIMATION, 0.0, 0.0, 1.0, true);
