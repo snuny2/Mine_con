@@ -5,6 +5,8 @@ com\example\customskill\managers\CooldownManager.class
 com\example\customskill\CustomSkillPlugin.class
 com\example\customskill\managers\GaugeManager$1$1.class
 com\example\customskill\skills\Skill_1$1.class
+com\example\customskill\managers\DummyManager$Dummy.class
+com\example\customskill\managers\DummyManager.class
 com\example\customskill\listeners\SkillListener.class
 com\example\customskill\skills\Skill_1$2.class
 com\example\customskill\skills\Skill_2$1.class

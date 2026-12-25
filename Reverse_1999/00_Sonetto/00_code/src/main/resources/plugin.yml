@@ -7,7 +7,7 @@ description: Custom skill item plugin
 commands:
   skilltest:
     description: 스킬 테스트 디버그 명령어
-    usage: /skilltest <reset|status|give|damage>
+    usage: /skilltest <reset|status|give|damage|dummy>
     permission: skilltest.use
 
 permissions:

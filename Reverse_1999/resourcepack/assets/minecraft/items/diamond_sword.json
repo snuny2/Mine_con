@@ -4,12 +4,19 @@
     "property": "minecraft:custom_model_data",
     "cases": [
       {
-        "when": "sonetto",
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/sonetto/sonetto"
-        }
-      },
+  "when": "sonetto",
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "gui",
+        "model": { "type": "minecraft:model", "model": "minecraft:item/sonetto/sonetto_icon" }
+      }
+    ],
+    "fallback": { "type": "minecraft:model", "model": "minecraft:item/sonetto/sonetto" }
+  }
+},
       {
         "when": "projectile_1",
         "model": {

@@ -3,6 +3,7 @@ package com.example.customskill;
 import com.example.customskill.commands.DebugCommand;
 import com.example.customskill.listeners.SkillListener;
 import com.example.customskill.managers.CooldownManager;
+import com.example.customskill.managers.DummyManager;
 import com.example.customskill.managers.GaugeManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -11,6 +12,7 @@ public class CustomSkillPlugin extends JavaPlugin {
     private static CustomSkillPlugin instance;
     private CooldownManager cooldownManager;
     private GaugeManager gaugeManager;
+    private DummyManager dummyManager;
 
     // custom_model_data 문자열
     public static final String ITEM_MODEL_STRING  = "sonetto";
@@ -25,9 +27,12 @@ public class CustomSkillPlugin extends JavaPlugin {
         instance        = this;
         cooldownManager = new CooldownManager();
         gaugeManager    = new GaugeManager(this);
+        dummyManager    = new DummyManager(this);
 
         getServer().getPluginManager()
             .registerEvents(new SkillListener(this), this);
+        getServer().getPluginManager()
+            .registerEvents(dummyManager, this);
         getCommand("skilltest")
             .setExecutor(new DebugCommand(this));
 
@@ -37,10 +42,12 @@ public class CustomSkillPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         gaugeManager.cancelAll();
+        dummyManager.removeAll();
         getLogger().info("CustomSkillItem 비활성화!");
     }
 
     public static CustomSkillPlugin getInstance() { return instance; }
     public CooldownManager getCooldownManager()   { return cooldownManager; }
     public GaugeManager    getGaugeManager()      { return gaugeManager; }
+    public DummyManager    getDummyManager()      { return dummyManager; }
 }

@@ -10,6 +10,8 @@
   <packaging>jar</packaging>
   <properties>
     <java.version>21</java.version>
+    <!-- deploy.bat이 편집기 출력(target)과 섞이지 않게 다른 폴더로 바꿔서 빌드함 -->
+    <build.dir>${project.basedir}/target</build.dir>
     <maven.compiler.source>21</maven.compiler.source>
     <maven.compiler.target>21</maven.compiler.target>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -42,6 +44,7 @@
     </dependency>
   </dependencies>
   <build>
+    <directory>${build.dir}</directory>
     <!-- 메인 소스는 00_Sonetto. 추가 캐릭터는 아래 build-helper에 등록 -->
     <sourceDirectory>../00_Sonetto/00_code/src/main/java</sourceDirectory>
     <resources>
