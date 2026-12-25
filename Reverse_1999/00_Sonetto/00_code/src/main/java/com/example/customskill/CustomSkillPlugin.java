@@ -8,6 +8,7 @@ import com.example.customskill.managers.GaugeManager;
 import com.example.regulus.RegulusListener;
 import com.example.regulus.RegulusSkill1;
 import com.example.regulus.RegulusSkill2;
+import com.example.regulus.RegulusSkill3;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class CustomSkillPlugin extends JavaPlugin {
@@ -50,6 +51,7 @@ public class CustomSkillPlugin extends JavaPlugin {
         dummyManager.removeAll();
         RegulusSkill1.removeAll();
         RegulusSkill2.removeAll();
+        RegulusSkill3.removeAll();
         getLogger().info("CustomSkillItem 비활성화!");
     }
 

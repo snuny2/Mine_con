@@ -6,6 +6,8 @@ import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
 import com.ticxo.modelengine.api.nms.entity.wrapper.BodyRotationController;
 import org.bukkit.Location;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -88,6 +90,7 @@ public final class RegulusSkill2 {
                     if (model != null)
                         face(model, loc.getYaw());
                 }
+                playSounds(holder.getLocation(), tick);
                 if (tick == HIT_TICK)
                     hit(player, holder);
                 tick++;
@@ -114,7 +117,33 @@ public final class RegulusSkill2 {
                 continue;
             target.setNoDamageTicks(0);
             target.damage(DAMAGE, player);
+            play(target.getLocation(), Sound.ENTITY_PLAYER_ATTACK_CRIT, 1.0f, 1.0f);
         }
+    }
+
+    /** 모으는 소리 → 짧은 정적 → 발사음 → 여운 */
+    private static void playSounds(Location loc, long tick) {
+        switch ((int) tick) {
+            case 0 -> play(loc, Sound.ENTITY_ITEM_PICKUP, 0.8f, 0.7f); // 사과 등장
+            // 원이 그려질 때부터 에너지 모으는 소리
+            case 4 -> play(loc, Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 1.6f);
+            // 발사음이 돋보이게 직전에 끊기
+            case 33 -> loc.getNearbyPlayers(48.0).forEach(
+                    p -> p.stopSound(Sound.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS));
+            case (int) FIRE_TICK -> {
+                play(loc, Sound.ENTITY_WARDEN_SONIC_BOOM, 1.0f, 1.3f);
+                // 볼륨은 1.0을 넘겨도 들리는 거리만 늘어나서, 5%를 겹쳐 재생해 키움
+                play(loc, Sound.ENTITY_WARDEN_SONIC_BOOM, 0.05f, 1.3f);
+                play(loc, Sound.ENTITY_FIREWORK_ROCKET_BLAST, 1.0f, 1.0f);
+            }
+            case 47 -> play(loc, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.2f, 0.9f); // 보라색으로 사라짐
+            default -> {
+            }
+        }
+    }
+
+    private static void play(Location loc, Sound sound, float volume, float pitch) {
+        loc.getWorld().playSound(loc, sound, SoundCategory.PLAYERS, volume, pitch);
     }
 
     /** 플러그인이 꺼질 때 남은 모델 정리 */
@@ -123,7 +152,7 @@ public final class RegulusSkill2 {
         HOLDERS.clear();
     }
 
-    private static void face(ModeledEntity modeled, float yaw) {
+    static void face(ModeledEntity modeled, float yaw) {
         BodyRotationController rotation = modeled.getBase().getBodyRotationController();
         rotation.setYHeadRot(yaw);
         rotation.setYBodyRot(yaw);
@@ -131,7 +160,7 @@ public final class RegulusSkill2 {
         modeled.setYBodyRotImmediately(yaw);
     }
 
-    private static Vector forward(float yaw) {
+    static Vector forward(float yaw) {
         double rad = Math.toRadians(yaw);
         return new Vector(-Math.sin(rad), 0, Math.cos(rad));
     }

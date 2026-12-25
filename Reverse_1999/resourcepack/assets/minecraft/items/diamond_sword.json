@@ -4,6 +4,10 @@
     "property": "minecraft:custom_model_data",
     "cases": [
       {
+        "when": "regulus",
+        "model": { "type": "minecraft:model", "model": "minecraft:item/regulus/vinylrecord" }
+      },
+      {
   "when": "sonetto",
   "model": {
     "type": "minecraft:select",
