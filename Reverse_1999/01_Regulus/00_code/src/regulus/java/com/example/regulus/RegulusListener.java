@@ -1,0 +1,92 @@
+package com.example.regulus;
+
+import com.example.customskill.CustomSkillPlugin;
+import com.example.customskill.managers.CooldownManager;
+import com.example.customskill.managers.CooldownManager.Skill;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.components.CustomModelDataComponent;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/** 레굴루스 아이템 입력 처리 (현재 우클릭 1스킬만) */
+public class RegulusListener implements Listener {
+
+    public static final String ITEM_MODEL_STRING = "regulus";
+
+    private final CustomSkillPlugin plugin;
+    private final Map<UUID, Integer> lastClick = new HashMap<>();
+
+    public RegulusListener(CustomSkillPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    @EventHandler
+    public void onInteract(PlayerInteractEvent e) {
+        if (e.getHand() == EquipmentSlot.HAND && e.getAction().isRightClick()
+                && isRegulusItem(e.getPlayer().getInventory().getItemInMainHand())
+                && !e.getPlayer().isSneaking()) {
+            e.setCancelled(true);
+            castSkill1(e.getPlayer());
+        }
+    }
+
+    @EventHandler
+    public void onInteractEntity(PlayerInteractEntityEvent e) {
+        if (e.getHand() == EquipmentSlot.HAND
+                && isRegulusItem(e.getPlayer().getInventory().getItemInMainHand())
+                && !e.getPlayer().isSneaking()) {
+            e.setCancelled(true);
+            castSkill1(e.getPlayer());
+        }
+    }
+
+    private void castSkill1(Player player) {
+        // 클릭 한 번에 이벤트가 두 번 오는 경우 무시
+        int now = Bukkit.getCurrentTick();
+        Integer last = lastClick.put(player.getUniqueId(), now);
+        if (last != null && now - last <= 2)
+            return;
+
+        CooldownManager cdm = plugin.getCooldownManager();
+        if (cdm.isOnCooldown(player, Skill.GAUGE)) {
+            player.sendMessage(Component.text("1스킬 쿨타임: ").color(NamedTextColor.RED)
+                    .append(Component.text(String.format("%.1f초", cdm.getRemaining(player, Skill.GAUGE)))
+                            .color(NamedTextColor.YELLOW)));
+            return;
+        }
+        if (RegulusSkill1.cast(player, plugin))
+            cdm.setCooldown(player, Skill.GAUGE, CooldownManager.GAUGE_CD);
+        else
+            player.sendMessage(Component.text("바라보는 대상이 없습니다.").color(NamedTextColor.GRAY));
+    }
+
+    public static ItemStack makeItem() {
+        ItemStack item = new ItemStack(Material.DIAMOND_SWORD);
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(Component.text("레굴루스").color(NamedTextColor.GOLD));
+        CustomModelDataComponent cmd = meta.getCustomModelDataComponent();
+        cmd.setStrings(List.of(ITEM_MODEL_STRING));
+        meta.setCustomModelDataComponent(cmd);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    private static boolean isRegulusItem(ItemStack item) {
+        return item.hasItemMeta() && item.getItemMeta().getCustomModelDataComponent()
+                .getStrings().contains(ITEM_MODEL_STRING);
+    }
+}

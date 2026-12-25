@@ -72,6 +72,7 @@
             <goals><goal>add-source</goal></goals>
             <configuration>
               <sources>
+                <source>../01_Regulus/00_code/src/regulus/java</source>
                 <!-- 캐릭터 추가 시 이 안에 <source> 한 줄씩 추가 -->
                 <!-- 예시:
                 <source>../01_다른캐릭터/00_code/src/main/java</source>

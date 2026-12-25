@@ -3,6 +3,7 @@ package com.example.customskill.commands;
 import com.example.customskill.CustomSkillPlugin;
 import com.example.customskill.managers.CooldownManager.Skill;
 import com.example.customskill.managers.DummyManager;
+import com.example.regulus.RegulusListener;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
@@ -71,7 +72,8 @@ public class DebugCommand implements CommandExecutor {
                         + String.format("%.1f", player.getHealth())).color(NamedTextColor.RED));
             }
             case "give" -> {
-                player.getInventory().addItem(makeItem());
+                boolean regulus = args.length >= 2 && args[1].equalsIgnoreCase("regulus");
+                player.getInventory().addItem(regulus ? RegulusListener.makeItem() : makeItem());
                 player.sendMessage(Component.text("✅ 커스텀 아이템 지급!").color(NamedTextColor.GREEN));
             }
             case "dummy" -> handleDummy(player, args);
@@ -119,6 +121,7 @@ public class DebugCommand implements CommandExecutor {
                 { "status", "쿨타임 상태 확인" },
                 { "damage [n]", "데미지 테스트" },
                 { "give", "커스텀 아이템 지급" },
+                { "give regulus", "레굴루스 아이템 지급" },
                 { "dummy [체력]", "데미지 테스트 더미 소환 (기본 100)" },
                 { "dummy remove", "더미 모두 제거" },
         };
