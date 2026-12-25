@@ -160,7 +160,7 @@ public final class RegulusSkill2 {
         modeled.setYBodyRotImmediately(yaw);
     }
 
-    static Vector forward(float yaw) {
+    private static Vector forward(float yaw) {
         double rad = Math.toRadians(yaw);
         return new Vector(-Math.sin(rad), 0, Math.cos(rad));
     }

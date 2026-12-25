@@ -22,16 +22,15 @@ public final class RegulusSkill3 {
     // 1~4타 3, 5타 8 (총 20)
     private static final double[] DAMAGE = { 3, 3, 3, 3, 8 };
     private static final long[] HIT_TICKS = { 68, 72, 76, 80, 90 };
-    private static final double AREA_FORWARD = 6.0; // 빔이 모이는 곳까지 거리
-    private static final double AREA_RADIUS = 4.0;
+    private static final double AREA_RADIUS = 4.0; // 시전자 중심 범위
     private static final double AREA_HEIGHT = 3.0;
 
     private static final String MODEL = "djstage";
     private static final String ANIMATION = "animation.s3_dj";
     private static final long STAGE_TICK = 29L; // 빛을 쏠 때부터 무대 자리 고정
-    private static final long INVISIBLE_TICK = 94L; // 컨트롤러가 다 사라진 뒤
+    private static final long INVISIBLE_TICK = 99L; // 컨트롤러가 다 사라진 뒤
     private static final int INVISIBLE_DURATION = 60; // 3초
-    private static final long LENGTH = 103L; // 5.1초
+    private static final long LENGTH = 107L; // 5.3초
 
     private static final Set<ArmorStand> HOLDERS = new HashSet<>();
 
@@ -100,7 +99,6 @@ public final class RegulusSkill3 {
 
     private static void hit(Player player, ArmorStand holder, double damage) {
         Location center = holder.getLocation();
-        center.add(RegulusSkill2.forward(center.getYaw()).multiply(AREA_FORWARD));
         for (LivingEntity target : center.getWorld().getNearbyLivingEntities(center, AREA_RADIUS, AREA_HEIGHT)) {
             if (target.equals(player) || target instanceof ArmorStand)
                 continue;
