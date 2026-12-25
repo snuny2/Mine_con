@@ -9,6 +9,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Transformation;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
@@ -87,7 +89,7 @@ public class Skill_1 {
 
         // ── 데미지 5번 ──────────────────────────────────
         long[] damageTiming = { 12L, 16L, 18L, 20L, 32L };
-        double[] damageAmount = { 4.0, 4.0, 4.0, 4.0, 10.0 };
+        double[] damageAmount = { 3.0, 3.0, 3.0, 3.0, 8.0 };
 
         for (int i = 0; i < damageTiming.length; i++) {
             final double dmg = damageAmount[i];
@@ -148,8 +150,14 @@ public class Skill_1 {
                         base.getWorld().spawnParticle(Particle.CAMPFIRE_COSY_SMOKE,
                                 base.clone().add(0, 0.5, 0), 15, 1.5, 0.3, 1.5, 0.02);
 
+                        // 최종술식 마무리: 투명화 3초 (회피)
+                        player.addPotionEffect(new PotionEffect(
+                                PotionEffectType.INVISIBILITY, 60, 0, false, false, true));
+
                         player.sendMessage(
                                 Component.text("⚡ 광역 공격 완료! (" + hit + "마리)").color(NamedTextColor.AQUA));
+                        player.sendMessage(
+                                Component.text("👻 투명화 3초").color(NamedTextColor.GRAY));
                     }
                 }
             }.runTaskLater(plugin, damageTiming[i]);
