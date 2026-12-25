@@ -123,7 +123,7 @@ public class RegulusListener implements Listener {
     public static ItemStack makeItem() {
         ItemStack item = new ItemStack(Material.DIAMOND_SWORD);
         ItemMeta meta = item.getItemMeta();
-        meta.displayName(Component.text("레굴루스").color(NamedTextColor.GOLD));
+        meta.displayName(Component.text("레코드판").color(NamedTextColor.GOLD));
         CustomModelDataComponent cmd = meta.getCustomModelDataComponent();
         cmd.setStrings(List.of(ITEM_MODEL_STRING));
         meta.setCustomModelDataComponent(cmd);
