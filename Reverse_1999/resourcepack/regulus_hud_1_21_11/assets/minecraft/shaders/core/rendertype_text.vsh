@@ -17,6 +17,8 @@ out float sphericalVertexDistance;
 out float cylindricalVertexDistance;
 out vec4 vertexColor;
 out vec2 texCoord0;
+out float hudRow; // 아이콘 안의 세로 위치 (위 0 ~ 아래 1)
+out float hudLit; // 여기까지 밝게. 나머지는 rendertype_text.fsh에서 어둡게
 
 // 화면 끝에서 띄울 간격 (GUI 픽셀). HUD 위치는 이 값으로 조절
 const float HUD_MARGIN_RIGHT = 4.0;
@@ -44,16 +46,23 @@ float hudOffsetY(float y) {
 void main() {
     vec3 pos = Position;
     vec4 color = Color;
+    hudRow = 0.0;
+    hudLit = 2.0;
 
-    // 표시용 색: #FE01xx (xx = 밝기). 화면 UI(직교 투영)에서만 적용
+    // 표시용 색: #FE01xx (xx = 위에서부터 밝힐 비율, FF = 전부). 화면 UI(직교 투영)에서만 적용
     ivec3 rgb = ivec3(round(Color.rgb * 255.0));
     if (rgb.r == 254 && rgb.g == 1 && ProjMat[2][3] == 0.0) {
         vec2 screen = ceil(2.0 / abs(vec2(ProjMat[0][0], ProjMat[1][1])) - 0.01);
         float left = floor(screen.x / 2.0) - HUD_WIDTH / 2.0;
         // 다른 보스바 아래에 있어도 같은 자리에 오도록 y는 새로 계산
         pos.x = screen.x - HUD_MARGIN_RIGHT + (pos.x - left - (HUD_WIDTH - 2.0)) * HUD_SCALE;
-        pos.y = screen.y - HUD_MARGIN_BOTTOM + (hudOffsetY(pos.y) - HUD_HEIGHT) * HUD_SCALE;
-        color.rgb = vec3(Color.b);
+        float offsetY = hudOffsetY(pos.y);
+        pos.y = screen.y - HUD_MARGIN_BOTTOM + (offsetY - HUD_HEIGHT) * HUD_SCALE;
+        color.rgb = vec3(1.0);
+        if (rgb.b < 255) {
+            hudRow = offsetY / HUD_HEIGHT;
+            hudLit = Color.b;
+        }
     }
 
     gl_Position = ProjMat * ModelViewMat * vec4(pos, 1.0);

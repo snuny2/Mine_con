@@ -28,14 +28,11 @@ import java.util.UUID;
 public class CooldownHud implements Listener {
 
     private static final Key FONT = Key.key("minecraft", "regulus_hud");
-    // 셰이더와 약속한 색: #FE01xx, xx = 밝기 (00 검정 ~ FF 원본)
+    // 셰이더와 약속한 색: #FE01xx, xx = 위에서부터 밝힐 비율 (FF = 전부 밝게)
     private static final int MARKER = 0xFE0100;
     private static final TextColor BRIGHT = TextColor.color(MARKER | 0xFF);
-    // 쿨타임 동안 밝기 범위. 끝나는 순간이 눈에 띄게 최대 밝기 전에 멈춤
-    private static final double MIN_BRIGHTNESS = 0.25;
-    private static final double MAX_BRIGHTNESS = 0.80;
-    // 밝기를 이 단위로 끊어서 패킷 수를 줄임
-    private static final int BRIGHTNESS_STEP = 4;
+    // 비율을 이 단위로 끊어서 패킷 수를 줄임
+    private static final int LIT_STEP = 2;
 
     /** 한 칸: 아이콘 (font/regulus_hud.json)과 표시할 쿨타임 */
     private record Slot(String icon, Skill skill) {}
@@ -118,10 +115,9 @@ public class CooldownHud implements Listener {
         return title.build();
     }
 
-    /** 쿨타임이 줄어들수록 밝은 색 */
-    private static TextColor brightness(double progress) {
-        double value = MIN_BRIGHTNESS + (MAX_BRIGHTNESS - MIN_BRIGHTNESS) * progress;
-        return TextColor.color(MARKER | (int) (value * 255) / BRIGHTNESS_STEP * BRIGHTNESS_STEP);
+    /** 쿨타임이 줄어들수록 위에서 아래로 밝아지는 색 */
+    private static TextColor litColor(double progress) {
+        return TextColor.color(MARKER | (int) (progress * 254) / LIT_STEP * LIT_STEP);
     }
 
     /** 한 칸의 폭은 항상 28픽셀. 간격 문자의 폭은 font/regulus_hud.json 참고 */
@@ -134,6 +130,6 @@ public class CooldownHud implements Listener {
         String number = seconds < 10
                 ? "\uE312" + seconds + "\uE311\uE313"
                 : "\uE314" + seconds / 10 + "\uE311" + seconds % 10 + "\uE311\uE315";
-        title.append(Component.text(icon, brightness(progress))).append(Component.text(number, BRIGHT));
+        title.append(Component.text(icon, litColor(progress))).append(Component.text(number, BRIGHT));
     }
 }
