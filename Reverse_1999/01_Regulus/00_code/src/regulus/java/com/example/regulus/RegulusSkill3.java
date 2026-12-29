@@ -5,7 +5,13 @@ import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
 import com.ticxo.modelengine.api.nms.entity.wrapper.BodyRotationController;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Sound;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -13,8 +19,11 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /** 레굴루스 최종술식 (기쁨과 잠 못드는 밤): 디제잉 무대와 사과 5개의 빔으로 광역 5타, 끝나면 투명화 */
 public final class RegulusSkill3 {
@@ -33,6 +42,9 @@ public final class RegulusSkill3 {
     private static final long LENGTH = 107L; // 5.3초
 
     private static final Set<ArmorStand> HOLDERS = new HashSet<>();
+    // 시전 중 움직임이 묶인 플레이어의 원래 {걷기, 비행} 속도
+    private static final Map<UUID, float[]> LOCKED = new HashMap<>();
+    private static final NamespacedKey JUMP_LOCK = new NamespacedKey("reverse1999", "regulus_ultimate_jump");
 
     private RegulusSkill3() {
     }
@@ -48,6 +60,7 @@ public final class RegulusSkill3 {
             as.setBodyYaw(start.getYaw());
         });
         HOLDERS.add(holder);
+        lock(player);
 
         ModeledEntity modeled = null;
         try {
@@ -75,6 +88,7 @@ public final class RegulusSkill3 {
                 boolean casterGone = !player.isOnline() || player.isDead()
                         || !player.getWorld().equals(holder.getWorld());
                 if (tick >= LENGTH || holder.isDead() || casterGone) {
+                    release(player);
                     HOLDERS.remove(holder);
                     holder.remove();
                     cancel();
@@ -87,14 +101,46 @@ public final class RegulusSkill3 {
                     if (model != null)
                         RegulusSkill2.face(model, loc.getYaw());
                 }
+                playSounds(holder.getLocation(), tick);
                 if (hitIndex < HIT_TICKS.length && tick == HIT_TICKS[hitIndex])
                     hit(player, holder, DAMAGE[hitIndex++]);
-                if (tick == INVISIBLE_TICK)
+                if (tick == INVISIBLE_TICK) {
                     player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY,
                             INVISIBLE_DURATION, 0, false, false, true));
+                    release(player);
+                }
                 tick++;
             }
         }.runTaskTimer(plugin, 0L, 1L);
+    }
+
+    /** 무대 등장 → 쿵짝 비트 → 빔 → 점점 고조 → 폭발 */
+    private static void playSounds(Location loc, long tick) {
+        switch ((int) tick) {
+            case 0 -> RegulusSkill2.play(loc, Sound.ENTITY_ITEM_PICKUP, 0.8f, 0.7f); // 사과 등장
+            case 29 -> RegulusSkill2.play(loc, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1.0f, 1.0f); // 조명
+            case 34 -> RegulusSkill2.play(loc, Sound.BLOCK_PISTON_EXTEND, 0.6f, 0.7f); // 컨트롤러 등장
+            // 터지기 직전까지 0.4초마다 쿵-짝
+            case 47, 63, 79 -> RegulusSkill2.play(loc, Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 1.0f, 1.0f);
+            case 55, 71, 87 -> RegulusSkill2.play(loc, Sound.BLOCK_NOTE_BLOCK_SNARE, 1.0f, 1.0f);
+            case 90 -> { // 폭발
+                RegulusSkill2.play(loc, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
+                RegulusSkill2.play(loc, Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST, 1.0f, 1.0f);
+            }
+            case (int) INVISIBLE_TICK -> RegulusSkill2.play(loc, Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 1.0f, 1.0f);
+            default -> {
+            }
+        }
+        // 1~4타: 점점 높아지는 전자음 + 작은 폭죽
+        for (int i = 0; i < 4; i++) {
+            if (tick == HIT_TICKS[i]) {
+                RegulusSkill2.play(loc, Sound.BLOCK_NOTE_BLOCK_BIT, 1.0f, 0.8f + 0.15f * i);
+                RegulusSkill2.play(loc, Sound.ENTITY_FIREWORK_ROCKET_BLAST, 0.4f, 1.0f);
+            }
+        }
+        // 터지기 전 고조음 3번: 쿵짝 박자에 맞춰 0.4초마다 높아짐
+        if (tick == 71 || tick == 79 || tick == 87)
+            RegulusSkill2.play(loc, Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.0f + 0.4f * ((tick - 71) / 8));
     }
 
     private static void hit(Player player, ArmorStand holder, double damage) {
@@ -113,8 +159,40 @@ public final class RegulusSkill3 {
         }
     }
 
+    /** 걷기, 비행, 점프를 막음 (시점은 자유롭게 돌릴 수 있음) */
+    private static void lock(Player player) {
+        if (LOCKED.putIfAbsent(player.getUniqueId(),
+                new float[] { player.getWalkSpeed(), player.getFlySpeed() }) != null)
+            return;
+        player.setWalkSpeed(0f);
+        player.setFlySpeed(0f);
+        AttributeInstance jump = player.getAttribute(Attribute.JUMP_STRENGTH);
+        if (jump != null) {
+            jump.removeModifier(JUMP_LOCK);
+            jump.addTransientModifier(new AttributeModifier(JUMP_LOCK, -1.0,
+                    AttributeModifier.Operation.MULTIPLY_SCALAR_1));
+        }
+    }
+
+    /** 투명화되거나 술식이 중단되거나 접속을 끊을 때 움직임을 되돌림 */
+    static void release(Player player) {
+        float[] speed = LOCKED.remove(player.getUniqueId());
+        if (speed == null)
+            return;
+        player.setWalkSpeed(speed[0]);
+        player.setFlySpeed(speed[1]);
+        AttributeInstance jump = player.getAttribute(Attribute.JUMP_STRENGTH);
+        if (jump != null)
+            jump.removeModifier(JUMP_LOCK);
+    }
+
     /** 플러그인이 꺼질 때 남은 모델 정리 */
     public static void removeAll() {
+        for (UUID id : Set.copyOf(LOCKED.keySet())) {
+            Player player = Bukkit.getPlayer(id);
+            if (player != null)
+                release(player);
+        }
         HOLDERS.forEach(ArmorStand::remove);
         HOLDERS.clear();
     }

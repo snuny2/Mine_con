@@ -13,6 +13,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -51,6 +52,12 @@ public class RegulusListener implements Listener {
             e.setCancelled(true);
             cast(e.getPlayer());
         }
+    }
+
+    /** 최종술식 도중 나가도 멈춘 상태로 저장되지 않게 */
+    @EventHandler
+    public void onQuit(PlayerQuitEvent e) {
+        RegulusSkill3.release(e.getPlayer());
     }
 
     /** 쉬프트+좌클릭 (허공, 블록) */
@@ -131,7 +138,7 @@ public class RegulusListener implements Listener {
         return item;
     }
 
-    private static boolean isRegulusItem(ItemStack item) {
+    static boolean isRegulusItem(ItemStack item) {
         return item.hasItemMeta() && item.getItemMeta().getCustomModelDataComponent()
                 .getStrings().contains(ITEM_MODEL_STRING);
     }

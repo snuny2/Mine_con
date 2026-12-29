@@ -1,0 +1,51 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        "\ue310": 1,
+        "\ue311": -2,
+        "\ue312": -14,
+        "\ue313": 9,
+        "\ue314": -17,
+        "\ue315": 6
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/skill/regulus/cooldown_skill1.png",
+      "ascent": 10,
+      "height": 18,
+      "chars": [
+        "\ue300"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/skill/regulus/cooldown_skill2.png",
+      "ascent": 10,
+      "height": 18,
+      "chars": [
+        "\ue301"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/skill/regulus/cooldown_ultimate.png",
+      "ascent": 10,
+      "height": 18,
+      "chars": [
+        "\ue302"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/skill/regulus/cooldown_digits.png",
+      "ascent": 5,
+      "height": 9,
+      "chars": [
+        "0123456789"
+      ]
+    }
+  ]
+}

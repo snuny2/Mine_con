@@ -142,7 +142,7 @@ public final class RegulusSkill2 {
         }
     }
 
-    private static void play(Location loc, Sound sound, float volume, float pitch) {
+    static void play(Location loc, Sound sound, float volume, float pitch) {
         loc.getWorld().playSound(loc, sound, SoundCategory.PLAYERS, volume, pitch);
     }
 

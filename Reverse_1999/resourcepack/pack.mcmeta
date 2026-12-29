@@ -64,6 +64,15 @@
           "max_inclusive": 32767
         },
         "directory": "modelengine_26_2"
+      },
+      {
+        "min_format": 75,
+        "max_format": 75,
+        "formats": {
+          "min_inclusive": 75,
+          "max_inclusive": 75
+        },
+        "directory": "regulus_hud_1_21_11"
       }
     ]
   },
