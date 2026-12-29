@@ -86,14 +86,14 @@ public class RegulusListener implements Listener {
         if (isRepeatedClick(player))
             return;
         CooldownManager cdm = plugin.getCooldownManager();
-        if (cdm.isOnCooldown(player, Skill.AOE)) {
+        if (cdm.isOnCooldown(player, Skill.REGULUS_ULTIMATE)) {
             player.sendMessage(Component.text("최종술식 쿨타임: ").color(NamedTextColor.RED)
-                    .append(Component.text(String.format("%.1f초", cdm.getRemaining(player, Skill.AOE)))
+                    .append(Component.text(String.format("%.1f초", cdm.getRemaining(player, Skill.REGULUS_ULTIMATE)))
                             .color(NamedTextColor.YELLOW)));
             return;
         }
         RegulusSkill3.cast(player, plugin);
-        cdm.setCooldown(player, Skill.AOE, CooldownManager.AOE_CD);
+        cdm.setCooldown(player, Skill.REGULUS_ULTIMATE, CooldownManager.REGULUS_ULTIMATE_CD);
     }
 
     /** 클릭 한 번에 이벤트가 두 번 오는 경우 */
@@ -108,7 +108,7 @@ public class RegulusListener implements Listener {
             return;
 
         boolean second = player.isSneaking();
-        Skill skill = second ? Skill.BUFF : Skill.GAUGE;
+        Skill skill = second ? Skill.REGULUS_2 : Skill.REGULUS_1;
         CooldownManager cdm = plugin.getCooldownManager();
         if (cdm.isOnCooldown(player, skill)) {
             player.sendMessage(Component.text((second ? "2" : "1") + "스킬 쿨타임: ").color(NamedTextColor.RED)
@@ -118,11 +118,11 @@ public class RegulusListener implements Listener {
         }
         if (second) {
             RegulusSkill2.cast(player, plugin);
-            cdm.setCooldown(player, Skill.BUFF, CooldownManager.BUFF_CD);
+            cdm.setCooldown(player, Skill.REGULUS_2, CooldownManager.REGULUS_2_CD);
             return;
         }
         if (RegulusSkill1.cast(player, plugin))
-            cdm.setCooldown(player, Skill.GAUGE, CooldownManager.GAUGE_CD);
+            cdm.setCooldown(player, Skill.REGULUS_1, CooldownManager.REGULUS_1_CD);
         else
             player.sendMessage(Component.text("바라보는 대상이 없습니다.").color(NamedTextColor.GRAY));
     }
@@ -138,7 +138,7 @@ public class RegulusListener implements Listener {
         return item;
     }
 
-    static boolean isRegulusItem(ItemStack item) {
+    public static boolean isRegulusItem(ItemStack item) {
         return item.hasItemMeta() && item.getItemMeta().getCustomModelDataComponent()
                 .getStrings().contains(ITEM_MODEL_STRING);
     }

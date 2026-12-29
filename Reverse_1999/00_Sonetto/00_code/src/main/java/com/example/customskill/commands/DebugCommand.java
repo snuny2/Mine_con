@@ -46,24 +46,23 @@ public class DebugCommand implements CommandExecutor {
             }
             case "reset1" -> {
                 cdm.resetCooldown(player, Skill.GAUGE);
+                cdm.resetCooldown(player, Skill.REGULUS_1);
                 player.sendMessage(Component.text("✅ 1스킬 쿨타임 초기화!").color(NamedTextColor.GREEN));
             }
             case "reset2" -> {
                 cdm.resetCooldown(player, Skill.BUFF);
+                cdm.resetCooldown(player, Skill.REGULUS_2);
                 player.sendMessage(Component.text("✅ 2스킬 쿨타임 초기화!").color(NamedTextColor.GREEN));
             }
             case "reset3" -> {
                 cdm.resetCooldown(player, Skill.AOE);
-                player.sendMessage(Component.text("✅ 3스킬 쿨타임 초기화!").color(NamedTextColor.GREEN));
+                cdm.resetCooldown(player, Skill.REGULUS_ULTIMATE);
+                player.sendMessage(Component.text("✅ 최종술식 쿨타임 초기화!").color(NamedTextColor.GREEN));
             }
             case "status" -> {
                 player.sendMessage(Component.text("=== 쿨타임 상태 ===").color(NamedTextColor.AQUA));
-                player.sendMessage(Component.text("원거리: " + fmt(cdm.getRemaining(player, Skill.GAUGE)))
-                        .color(NamedTextColor.YELLOW));
-                player.sendMessage(Component.text("버프:   " + fmt(cdm.getRemaining(player, Skill.BUFF)))
-                        .color(NamedTextColor.YELLOW));
-                player.sendMessage(Component.text("광역:   " + fmt(cdm.getRemaining(player, Skill.AOE)))
-                        .color(NamedTextColor.YELLOW));
+                sendStatus(player, "소네트", Skill.GAUGE, Skill.BUFF, Skill.AOE);
+                sendStatus(player, "레굴루스", Skill.REGULUS_1, Skill.REGULUS_2, Skill.REGULUS_ULTIMATE);
             }
             case "damage" -> {
                 double dmg = args.length >= 2 ? Double.parseDouble(args[1]) : 7.0;
@@ -107,6 +106,13 @@ public class DebugCommand implements CommandExecutor {
         player.sendMessage(Component.text("✅ 더미 소환! (체력 " + health + ")").color(NamedTextColor.GREEN));
     }
 
+    private void sendStatus(Player player, String name, Skill first, Skill second, Skill ultimate) {
+        var cdm = plugin.getCooldownManager();
+        player.sendMessage(Component.text(name + " - 1스킬: " + fmt(cdm.getRemaining(player, first))
+                + ", 2스킬: " + fmt(cdm.getRemaining(player, second))
+                + ", 최종술식: " + fmt(cdm.getRemaining(player, ultimate))).color(NamedTextColor.YELLOW));
+    }
+
     private String fmt(double sec) {
         return sec <= 0 ? "준비됨" : String.format("%.1f", sec) + "초";
     }
@@ -114,10 +120,10 @@ public class DebugCommand implements CommandExecutor {
     private void sendHelp(Player player) {
         player.sendMessage(Component.text("=== /skilltest 명령어 ===").color(NamedTextColor.GOLD));
         String[][] cmds = {
-                { "reset", "모든 쿨타임 초기화" },
-                { "reset1", "원거리 쿨타임 초기화" },
-                { "reset2", "버프 쿨타임 초기화" },
-                { "reset3", "광역 쿨타임 초기화" },
+                { "reset", "모든 캐릭터 쿨타임 전부 초기화" },
+                { "reset1", "모든 캐릭터 1스킬 쿨타임 초기화" },
+                { "reset2", "모든 캐릭터 2스킬 쿨타임 초기화" },
+                { "reset3", "모든 캐릭터 최종술식 쿨타임 초기화" },
                 { "status", "쿨타임 상태 확인" },
                 { "damage [n]", "데미지 테스트" },
                 { "give", "커스텀 아이템 지급" },

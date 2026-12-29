@@ -139,7 +139,7 @@ public class SkillListener implements Listener {
                                 .color(NamedTextColor.YELLOW)));
     }
 
-    private boolean isCustomItem(ItemStack item) {
+    public static boolean isCustomItem(ItemStack item) {
         if (item == null || item.getType() == Material.AIR)
             return false;
         if (!item.hasItemMeta())

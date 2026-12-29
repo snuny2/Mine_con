@@ -2,10 +2,10 @@ package com.example.customskill;
 
 import com.example.customskill.commands.DebugCommand;
 import com.example.customskill.listeners.SkillListener;
+import com.example.customskill.managers.CooldownHud;
 import com.example.customskill.managers.CooldownManager;
 import com.example.customskill.managers.DummyManager;
 import com.example.customskill.managers.GaugeManager;
-import com.example.regulus.RegulusCooldownHud;
 import com.example.regulus.RegulusListener;
 import com.example.regulus.RegulusSkill1;
 import com.example.regulus.RegulusSkill2;
@@ -18,7 +18,7 @@ public class CustomSkillPlugin extends JavaPlugin {
     private CooldownManager cooldownManager;
     private GaugeManager gaugeManager;
     private DummyManager dummyManager;
-    private RegulusCooldownHud regulusHud;
+    private CooldownHud cooldownHud;
 
     // custom_model_data 문자열
     public static final String ITEM_MODEL_STRING  = "sonetto";
@@ -41,9 +41,9 @@ public class CustomSkillPlugin extends JavaPlugin {
             .registerEvents(dummyManager, this);
         getServer().getPluginManager()
             .registerEvents(new RegulusListener(this), this);
-        regulusHud = new RegulusCooldownHud(this);
+        cooldownHud = new CooldownHud(this);
         getServer().getPluginManager()
-            .registerEvents(regulusHud, this);
+            .registerEvents(cooldownHud, this);
         getCommand("skilltest")
             .setExecutor(new DebugCommand(this));
 
@@ -54,7 +54,7 @@ public class CustomSkillPlugin extends JavaPlugin {
     public void onDisable() {
         gaugeManager.cancelAll();
         dummyManager.removeAll();
-        regulusHud.removeAll();
+        cooldownHud.removeAll();
         RegulusSkill1.removeAll();
         RegulusSkill2.removeAll();
         RegulusSkill3.removeAll();

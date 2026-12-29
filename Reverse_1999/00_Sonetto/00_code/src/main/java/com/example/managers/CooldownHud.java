@@ -1,8 +1,9 @@
-package com.example.regulus;
+package com.example.customskill.managers;
 
 import com.example.customskill.CustomSkillPlugin;
-import com.example.customskill.managers.CooldownManager;
+import com.example.customskill.listeners.SkillListener;
 import com.example.customskill.managers.CooldownManager.Skill;
+import com.example.regulus.RegulusListener;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -14,43 +15,67 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
 /**
- * 레굴루스 아이템을 든 동안 화면 오른쪽 아래에 쿨타임 표시.
+ * 캐릭터 아이템을 든 동안 화면 오른쪽 아래에 쿨타임 표시.
  * 보스바 제목으로 보내고, 리소스팩의 rendertype_text.vsh가 표시용 색을 보고 위치를 옮긴다.
  */
-public class RegulusCooldownHud implements Listener {
+public class CooldownHud implements Listener {
 
     private static final Key FONT = Key.key("minecraft", "regulus_hud");
     // 셰이더와 약속한 색
     private static final TextColor BRIGHT = TextColor.color(0xFE01F0);
     private static final TextColor DIM = TextColor.color(0xFE01F1);
 
+    /** 한 칸: 아이콘 (font/regulus_hud.json)과 표시할 쿨타임 */
+    private record Slot(String icon, Skill skill) {}
+
+    // 1스킬, 2스킬, 최종술식 순서
+    private static final Slot[] REGULUS_SLOTS = {
+            new Slot("\uE300", Skill.REGULUS_1),
+            new Slot("\uE301", Skill.REGULUS_2),
+            new Slot("\uE302", Skill.REGULUS_ULTIMATE) };
+    private static final Slot[] SONETTO_SLOTS = {
+            new Slot("\uE303", Skill.GAUGE),
+            new Slot("\uE304", Skill.BUFF),
+            new Slot("\uE305", Skill.AOE) };
+
     private static final long UPDATE_TICKS = 2L;
 
     private final CustomSkillPlugin plugin;
     private final Map<UUID, BossBar> bars = new HashMap<>();
 
-    public RegulusCooldownHud(CustomSkillPlugin plugin) {
+    public CooldownHud(CustomSkillPlugin plugin) {
         this.plugin = plugin;
         Bukkit.getScheduler().runTaskTimer(plugin, this::update, 1L, UPDATE_TICKS);
     }
 
     private void update() {
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (RegulusListener.isRegulusItem(player.getInventory().getItemInMainHand()))
-                show(player);
+            Slot[] slots = slotsFor(player.getInventory().getItemInMainHand());
+            if (slots != null)
+                show(player, slots);
             else
                 hide(player);
         }
     }
 
-    private void show(Player player) {
-        Component title = title(player);
+    /** 캐릭터 아이템이 아니면 null */
+    private static Slot[] slotsFor(ItemStack item) {
+        if (RegulusListener.isRegulusItem(item))
+            return REGULUS_SLOTS;
+        if (SkillListener.isCustomItem(item))
+            return SONETTO_SLOTS;
+        return null;
+    }
+
+    private void show(Player player, Slot[] slots) {
+        Component title = title(player, slots);
         BossBar bar = bars.get(player.getUniqueId());
         if (bar != null) {
             bar.name(title); // 내용이 같으면 패킷을 보내지 않음
@@ -79,16 +104,15 @@ public class RegulusCooldownHud implements Listener {
         hide(e.getPlayer());
     }
 
-    private Component title(Player player) {
+    private Component title(Player player, Slot[] slots) {
         CooldownManager cdm = plugin.getCooldownManager();
         TextComponent.Builder title = Component.text().font(FONT).shadowColor(ShadowColor.none());
-        appendSlot(title, "\uE300", cdm.getRemaining(player, Skill.GAUGE));
-        appendSlot(title, "\uE301", cdm.getRemaining(player, Skill.BUFF));
-        appendSlot(title, "\uE302", cdm.getRemaining(player, Skill.AOE));
+        for (Slot slot : slots)
+            appendSlot(title, slot.icon(), cdm.getRemaining(player, slot.skill()));
         return title.build();
     }
 
-    /** 한 칸의 폭은 항상 20픽셀. 간격 문자의 폭은 font/regulus_hud.json 참고 */
+    /** 한 칸의 폭은 항상 28픽셀. 간격 문자의 폭은 font/regulus_hud.json 참고 */
     private static void appendSlot(TextComponent.Builder title, String icon, double remaining) {
         int seconds = Math.min(99, (int) Math.ceil(remaining));
         if (seconds <= 0) {

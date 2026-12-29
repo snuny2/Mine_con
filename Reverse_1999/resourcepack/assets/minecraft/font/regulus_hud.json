@@ -5,17 +5,17 @@
       "advances": {
         "\ue310": 1,
         "\ue311": -2,
-        "\ue312": -14,
-        "\ue313": 9,
-        "\ue314": -17,
-        "\ue315": 6
+        "\ue312": -18,
+        "\ue313": 13,
+        "\ue314": -21,
+        "\ue315": 10
       }
     },
     {
       "type": "bitmap",
       "file": "minecraft:gui/skill/regulus/cooldown_skill1.png",
       "ascent": 10,
-      "height": 18,
+      "height": 34,
       "chars": [
         "\ue300"
       ]
@@ -24,7 +24,7 @@
       "type": "bitmap",
       "file": "minecraft:gui/skill/regulus/cooldown_skill2.png",
       "ascent": 10,
-      "height": 18,
+      "height": 34,
       "chars": [
         "\ue301"
       ]
@@ -33,15 +33,42 @@
       "type": "bitmap",
       "file": "minecraft:gui/skill/regulus/cooldown_ultimate.png",
       "ascent": 10,
-      "height": 18,
+      "height": 34,
       "chars": [
         "\ue302"
       ]
     },
     {
       "type": "bitmap",
+      "file": "minecraft:gui/skill/sonetto/cooldown_skill1.png",
+      "ascent": 10,
+      "height": 34,
+      "chars": [
+        "\ue303"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/skill/sonetto/cooldown_skill2.png",
+      "ascent": 10,
+      "height": 34,
+      "chars": [
+        "\ue304"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/skill/sonetto/cooldown_ultimate.png",
+      "ascent": 10,
+      "height": 34,
+      "chars": [
+        "\ue305"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "minecraft:gui/skill/regulus/cooldown_digits.png",
-      "ascent": 5,
+      "ascent": -2,
       "height": 9,
       "chars": [
         "0123456789"
