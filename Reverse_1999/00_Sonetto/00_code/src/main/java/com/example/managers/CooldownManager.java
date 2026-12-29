@@ -30,6 +30,8 @@ public class CooldownManager {
     public static final long REGULUS_ULTIMATE_CD = 30_000L;
 
     private final Map<UUID, Map<Skill, Long>> cooldowns = new HashMap<>();
+    // 마지막으로 건 쿨타임 길이 (진행률 계산용)
+    private final Map<UUID, Map<Skill, Long>> durations = new HashMap<>();
 
     public boolean isOnCooldown(Player p, Skill skill) {
         var map = cooldowns.get(p.getUniqueId());
@@ -48,6 +50,17 @@ public class CooldownManager {
         cooldowns
             .computeIfAbsent(p.getUniqueId(), k -> new HashMap<>())
             .put(skill, System.currentTimeMillis() + ms);
+        durations
+            .computeIfAbsent(p.getUniqueId(), k -> new HashMap<>())
+            .put(skill, ms);
+    }
+
+    /** 쿨타임 진행률. 방금 사용 0 ~ 사용 가능 1 */
+    public double getProgress(Player p, Skill skill) {
+        double remaining = getRemaining(p, skill);
+        if (remaining <= 0) return 1;
+        long total = durations.get(p.getUniqueId()).get(skill);
+        return Math.clamp(1 - remaining * 1000 / total, 0.0, 1.0);
     }
 
     public void resetCooldown(Player p, Skill skill) {
@@ -57,5 +70,6 @@ public class CooldownManager {
 
     public void resetAll(Player p) {
         cooldowns.remove(p.getUniqueId());
+        durations.remove(p.getUniqueId());
     }
 }

@@ -21,6 +21,8 @@ out vec2 texCoord0;
 // 화면 끝에서 띄울 간격 (GUI 픽셀). HUD 위치는 이 값으로 조절
 const float HUD_MARGIN_RIGHT = 4.0;
 const float HUD_MARGIN_BOTTOM = 4.0;
+// HUD 전체 크기 배율 (1.0 = 아이콘 1픽셀이 GUI 1픽셀)
+const float HUD_SCALE = 1.5;
 
 // CooldownHud.java, font/regulus_hud.json과 맞춰야 하는 값
 const float HUD_WIDTH = 84.0;    // 보스바 제목 전체 폭 (끝의 빈칸 2 포함)
@@ -43,15 +45,15 @@ void main() {
     vec3 pos = Position;
     vec4 color = Color;
 
-    // 표시용 색: #FE01F0 = 밝게, #FE01F1 = 어둡게. 화면 UI(직교 투영)에서만 적용
+    // 표시용 색: #FE01xx (xx = 밝기). 화면 UI(직교 투영)에서만 적용
     ivec3 rgb = ivec3(round(Color.rgb * 255.0));
-    if (rgb.r == 254 && rgb.g == 1 && (rgb.b == 240 || rgb.b == 241) && ProjMat[2][3] == 0.0) {
+    if (rgb.r == 254 && rgb.g == 1 && ProjMat[2][3] == 0.0) {
         vec2 screen = ceil(2.0 / abs(vec2(ProjMat[0][0], ProjMat[1][1])) - 0.01);
         float left = floor(screen.x / 2.0) - HUD_WIDTH / 2.0;
         // 다른 보스바 아래에 있어도 같은 자리에 오도록 y는 새로 계산
-        pos.x += screen.x - HUD_MARGIN_RIGHT - (HUD_WIDTH - 2.0) - left;
-        pos.y = screen.y - HUD_MARGIN_BOTTOM - HUD_HEIGHT + hudOffsetY(pos.y);
-        color.rgb = vec3(rgb.b == 240 ? 1.0 : 0.35);
+        pos.x = screen.x - HUD_MARGIN_RIGHT + (pos.x - left - (HUD_WIDTH - 2.0)) * HUD_SCALE;
+        pos.y = screen.y - HUD_MARGIN_BOTTOM + (hudOffsetY(pos.y) - HUD_HEIGHT) * HUD_SCALE;
+        color.rgb = vec3(Color.b);
     }
 
     gl_Position = ProjMat * ModelViewMat * vec4(pos, 1.0);
